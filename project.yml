@@ -1,0 +1,78 @@
+name: SkiCalendar
+options:
+  bundleIdPrefix: com.skistudio
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+    DEVELOPMENT_TEAM: ""
+targets:
+  SkiCalendar:
+    type: application
+    platform: iOS
+    sources:
+      - SkiCalendar
+      - Shared
+    dependencies:
+      - target: SkiCalendarWidget
+    scheme: {}
+    info:
+      path: SkiCalendar/Info.plist
+      properties:
+        CFBundleDisplayName: Ski Calendar
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen:
+          UIColorName: LaunchColor
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSCalendarsFullAccessUsageDescription: Ski Calendar shows the events from your iPhone's calendars and saves the ones you add or change.
+        NSLocationWhenInUseUsageDescription: Ski Calendar uses your location to show the forecast next to each day.
+        UIBackgroundModes:
+          - fetch
+        BGTaskSchedulerPermittedIdentifiers:
+          - com.skistudio.calendar.refresh
+    entitlements:
+      path: SkiCalendar/SkiCalendar.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.skistudio.calendar
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.skistudio.calendar
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  SkiCalendarWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - SkiCalendarWidget
+      - Shared
+    info:
+      path: SkiCalendarWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Ski Calendar
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        NSCalendarsFullAccessUsageDescription: The widgets show your upcoming events.
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: SkiCalendarWidget/SkiCalendarWidget.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.skistudio.calendar
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.skistudio.calendar.widget
+        SKIP_INSTALL: YES
