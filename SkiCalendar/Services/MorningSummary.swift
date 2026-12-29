@@ -40,11 +40,11 @@ enum MorningSummary {
 
     static func planRefresh() {
         let request = BGAppRefreshTaskRequest(identifier: taskID)
-        request.earliestBeginDate = Date().addingTimeInterval(4 * 3600)
+        request.earliestBeginDate = Date().addingTimeInterval(3600)
         try? BGTaskScheduler.shared.submit(request)
     }
 
-    /// Runs in the background so mornings stay right when events change on another device.
+    /// Runs in the background so alerts and mornings stay right when events change on another device.
     static func backgroundRefresh() async {
         planRefresh()
         guard EventReader.hasAccess else { return }
@@ -55,5 +55,6 @@ enum MorningSummary {
             in: EKEventStore(), from: from, to: to, hidden: prefs.hidden, merge: prefs.mergeDuplicates
         )
         await schedule(days: EventReader.byDay(events, from: from, to: to), prefs: prefs)
+        await EventAlerts.schedule(prefs: prefs)
     }
 }

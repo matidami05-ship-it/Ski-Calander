@@ -313,8 +313,11 @@ jobs:
 
   # Pictures of the app with sample events, so layouts can be checked without a phone.
   screenshots:
+    needs: ipa
     runs-on: xcode-27
     timeout-minutes: 40
+    permissions:
+      contents: write
     continue-on-error: true
     steps:
       - uses: actions/checkout@v5
@@ -356,3 +359,11 @@ jobs:
           name: screenshots
           path: shots
           if-no-files-found: ignore
+
+      - name: Attach screenshots to the release
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          zip -qr screenshots.zip shots
+          gh release upload ios-unsigned screenshots.zip --clobber

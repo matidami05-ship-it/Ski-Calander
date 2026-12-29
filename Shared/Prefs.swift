@@ -17,6 +17,7 @@ final class Prefs {
     var defaultMinutes: Int { didSet { Self.defaults.set(defaultMinutes, forKey: "defaultMinutes") } }
     /// Seconds before the start, or -1 for no alert.
     var defaultAlert: Int { didSet { Self.defaults.set(defaultAlert, forKey: "defaultAlert") } }
+    var eventAlerts: Bool { didSet { Self.defaults.set(eventAlerts, forKey: "eventAlerts") } }
     var morningSummary: Bool { didSet { Self.defaults.set(morningSummary, forKey: "morningSummary") } }
     /// Minutes after midnight.
     var morningTime: Int { didSet { Self.defaults.set(morningTime, forKey: "morningTime") } }
@@ -24,7 +25,7 @@ final class Prefs {
     init() {
         let saved = Self.defaults
         saved.register(defaults: [
-            "theme": "lake", "mergeDuplicates": true, "showWeather": true,
+            "theme": "lake", "mergeDuplicates": true, "showWeather": true, "eventAlerts": true,
             "defaultMinutes": 60, "defaultAlert": 900, "morningTime": 420
         ])
         themeID = saved.string(forKey: "theme") ?? "lake"
@@ -35,6 +36,7 @@ final class Prefs {
         defaultCalendar = saved.string(forKey: "defaultCalendar") ?? ""
         defaultMinutes = saved.integer(forKey: "defaultMinutes")
         defaultAlert = saved.integer(forKey: "defaultAlert")
+        eventAlerts = saved.bool(forKey: "eventAlerts")
         morningSummary = saved.bool(forKey: "morningSummary")
         morningTime = saved.integer(forKey: "morningTime")
     }

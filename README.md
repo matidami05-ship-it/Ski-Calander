@@ -10,6 +10,7 @@ An iPhone calendar for the calendars you already have (iCloud, Google, Outlook a
 - Tap an empty hour to add an event there
 - Repeats, alerts, places, links, notes, duplicate, and "this one" or "this and future" changes
 - Combines the same event when it's in two calendars, such as holidays
+- Its own alerts before events, with snooze
 - Search, six looks, a morning summary notification, and Home Screen and Lock Screen widgets
 - iPhone Duo: buttons down the side of the outer display, two panes on the inner one
 

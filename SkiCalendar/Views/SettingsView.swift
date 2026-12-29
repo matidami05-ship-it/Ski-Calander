@@ -65,6 +65,24 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    Toggle("Event alerts", isOn: $prefs.eventAlerts)
+                    if prefs.eventAlerts {
+                        Button("Send a test alert") {
+                            Task {
+                                notificationsBlocked = !(await MorningSummary.askPermission())
+                                await EventAlerts.sendTest()
+                            }
+                        }
+                    }
+                } header: {
+                    Text("Notifications")
+                } footer: {
+                    Text(notificationsBlocked
+                        ? "Notifications are off for Ski Calendar. Turn them on in the Settings app, under Ski Calendar."
+                        : "Apple's Calendar app sends its own alerts too. To get only these, open the Settings app and turn off notifications for Calendar.")
+                }
+
+                Section {
                     Toggle("Morning summary", isOn: $prefs.morningSummary)
                     if prefs.morningSummary {
                         DatePicker("Time", selection: morningTime, displayedComponents: .hourAndMinute)
@@ -93,6 +111,13 @@ struct SettingsView: View {
             }
         }
         .onChange(of: prefs.morningTime) { reschedule() }
+        .onChange(of: prefs.eventAlerts) { _, isOn in
+            guard !store.isDemo else { return }
+            Task {
+                if isOn { notificationsBlocked = !(await MorningSummary.askPermission()) }
+                await EventAlerts.schedule(prefs: prefs)
+            }
+        }
     }
 
     private var accounts: [String] {

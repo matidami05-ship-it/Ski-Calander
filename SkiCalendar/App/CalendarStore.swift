@@ -146,6 +146,7 @@ final class CalendarStore {
             isLoaded = true
             WidgetCenter.shared.reloadAllTimelines()
             await MorningSummary.schedule(days: result, prefs: prefs)
+            await EventAlerts.schedule(prefs: prefs, store: store)
         }
     }
 

@@ -50,6 +50,7 @@ struct SkiCalendarApp: App {
     @State private var weather = WeatherModel()
 
     init() {
+        NotificationHandler.shared.start()
         let prefs = Prefs()
         _prefs = State(initialValue: prefs)
         _store = State(initialValue: CalendarStore(prefs: prefs))
@@ -94,6 +95,16 @@ struct RootView: View {
             guard store.access == .granted, !store.isDemo else { return }
             if prefs.showWeather { await weather.refresh() } else { weather.clear() }
         }
+        .task(id: store.access == .granted) {
+            guard store.access == .granted, prefs.eventAlerts, !store.isDemo else { return }
+            _ = await MorningSummary.askPermission()
+            await EventAlerts.schedule(prefs: prefs)
+        }
+        .onChange(of: NotificationHandler.shared.tappedDay, initial: true) { _, day in
+            guard let day else { return }
+            NotificationHandler.shared.tappedDay = nil
+            router.sheet = .day(Cal.day(day))
+        }
         .onChange(of: prefs.filterKey) { store.reload() }
         .onChange(of: phase) { _, new in
             switch new {
@@ -103,7 +114,7 @@ struct RootView: View {
                     Task { await weather.refresh() }
                 }
             case .background:
-                if prefs.morningSummary { MorningSummary.planRefresh() }
+                if prefs.morningSummary || prefs.eventAlerts { MorningSummary.planRefresh() }
             default:
                 break
             }
