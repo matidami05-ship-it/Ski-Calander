@@ -139,11 +139,14 @@ struct PlacedEvent: Identifiable {
         let items = events
             .filter { !$0.isAllDay }
             .map { event -> PlacedEvent in
-                let from = min(1410, max(0, Cal.minutes(event.start, from: day)))
-                let to = min(1440, Cal.minutes(event.end, from: day))
-                return PlacedEvent(event: event, from: from, to: max(from + 30, to))
+                let from: Double = min(1410.0, max(0.0, Cal.minutes(event.start, from: day)))
+                let to: Double = min(1440.0, Cal.minutes(event.end, from: day))
+                return PlacedEvent(event: event, from: from, to: max(from + 30.0, to))
             }
-            .sorted { $0.from == $1.from ? $0.to > $1.to : $0.from < $1.from }
+            .sorted { (a: PlacedEvent, b: PlacedEvent) -> Bool in
+                if a.from == b.from { return a.to > b.to }
+                return a.from < b.from
+            }
 
         var result: [PlacedEvent] = []
         var group: [PlacedEvent] = []
@@ -205,7 +208,7 @@ struct HourColumn: View {
                         Rectangle()
                             .fill(prefs.theme.accent)
                             .frame(height: 2)
-                            .offset(y: Cal.minutes(context.date, from: day) / 60 * hourHeight - 1)
+                            .offset(y: position(Cal.minutes(context.date, from: day)) - 1)
                     }
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
@@ -215,15 +218,21 @@ struct HourColumn: View {
         .frame(height: hourHeight * 24)
     }
 
+    private func position(_ minutes: Double) -> CGFloat {
+        CGFloat(minutes / 60.0) * hourHeight
+    }
+
     private func block(_ item: PlacedEvent, width: CGFloat) -> some View {
-        let columnWidth = width / CGFloat(item.columns)
-        let height = CGFloat(item.to - item.from) / 60 * hourHeight
+        let columnWidth: CGFloat = width / CGFloat(item.columns)
+        let height: CGFloat = position(item.to - item.from)
+        let left: CGFloat = CGFloat(item.column) * columnWidth + 1
+        let top: CGFloat = position(item.from) + 1
         return Button { onEvent(item.event) } label: {
             EventBlock(event: item.event, isTight: isTight, showsTime: height > 38)
         }
         .buttonStyle(.plain)
         .frame(width: max(4, columnWidth - 3), height: max(12, height - 2))
-        .offset(x: CGFloat(item.column) * columnWidth + 1, y: CGFloat(item.from) / 60 * hourHeight + 1)
+        .offset(x: left, y: top)
     }
 }
 
