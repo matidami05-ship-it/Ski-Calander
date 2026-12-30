@@ -168,9 +168,14 @@ final class CalendarStore {
 
     var editableCalendars: [CalendarInfo] { calendars.filter(\.isEditable) }
 
+    /// The calendar chosen in the iPhone's own Calendar settings.
+    var systemCalendarID: String? {
+        isDemo ? nil : ek.defaultCalendarForNewEvents?.calendarIdentifier
+    }
+
     var defaultCalendarID: String {
         if editableCalendars.contains(where: { $0.id == prefs.defaultCalendar }) { return prefs.defaultCalendar }
-        if !isDemo, let standard = ek.defaultCalendarForNewEvents { return standard.calendarIdentifier }
+        if let standard = systemCalendarID { return standard }
         return editableCalendars.first?.id ?? ""
     }
 

@@ -9,6 +9,37 @@ struct SettingsView: View {
         @Bindable var prefs = prefs
         NavigationStack {
             Form {
+                Section {
+                    Picker("Save to", selection: $prefs.defaultCalendar) {
+                        Text(iPhoneChoice).tag("")
+                        ForEach(store.editableCalendars) { calendar in
+                            Label {
+                                Text("\(calendar.name) (\(calendar.account))")
+                            } icon: {
+                                Image(systemName: "circle.fill").foregroundStyle(calendar.color)
+                            }
+                            .tag(calendar.id)
+                        }
+                    }
+                    .pickerStyle(.navigationLink)
+                    Picker("Length", selection: $prefs.defaultMinutes) {
+                        ForEach([15, 30, 45, 60, 90, 120], id: \.self) { minutes in
+                            Text(Duration.seconds(minutes * 60).formatted(.units(allowed: [.hours, .minutes], width: .wide)))
+                                .tag(minutes)
+                        }
+                    }
+                    Picker("Alert", selection: $prefs.defaultAlert) {
+                        Text("None").tag(-1)
+                        ForEach([0, 300, 600, 900, 1800, 3600, 86400], id: \.self) { seconds in
+                            Text(Draft.alertTitle(-seconds, allDay: false)).tag(seconds)
+                        }
+                    }
+                } header: {
+                    Text("New events")
+                } footer: {
+                    Text("New events are saved to this calendar. You can still pick another one while adding an event.")
+                }
+
                 Section("Look") {
                     ScrollView(.horizontal) {
                         HStack(spacing: 12) {
@@ -41,25 +72,6 @@ struct SettingsView: View {
                                     Image(systemName: "circle.fill").foregroundStyle(calendar.color)
                                 }
                             }
-                        }
-                    }
-                }
-
-                Section("New events") {
-                    Picker("Calendar", selection: $prefs.defaultCalendar) {
-                        Text("Same as iPhone").tag("")
-                        ForEach(store.editableCalendars) { Text($0.name).tag($0.id) }
-                    }
-                    Picker("Length", selection: $prefs.defaultMinutes) {
-                        ForEach([15, 30, 45, 60, 90, 120], id: \.self) { minutes in
-                            Text(Duration.seconds(minutes * 60).formatted(.units(allowed: [.hours, .minutes], width: .wide)))
-                                .tag(minutes)
-                        }
-                    }
-                    Picker("Alert", selection: $prefs.defaultAlert) {
-                        Text("None").tag(-1)
-                        ForEach([0, 300, 600, 900, 1800, 3600, 86400], id: \.self) { seconds in
-                            Text(Draft.alertTitle(-seconds, allDay: false)).tag(seconds)
                         }
                     }
                 }
@@ -118,6 +130,12 @@ struct SettingsView: View {
                 await EventAlerts.schedule(prefs: prefs)
             }
         }
+    }
+
+    /// Names the calendar the iPhone would use, so the choice isn't a mystery.
+    private var iPhoneChoice: String {
+        let name = store.calendars.first { $0.id == store.systemCalendarID }?.name
+        return name.map { "Same as iPhone (\($0))" } ?? "Same as iPhone"
     }
 
     private var accounts: [String] {
