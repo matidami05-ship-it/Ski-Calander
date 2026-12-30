@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      screenshots:
+        description: Also take screenshots (about 20 minutes)
+        type: boolean
+        default: false
 
 concurrency:
   group: testflight-ios
@@ -11,7 +16,10 @@ concurrency:
 
 jobs:
   # The installable IPA. Built with Xcode 27, which apps need to fill the iPhone Duo's screens.
+  # Waits for TestFlight, because Xcode 27 machines are scarce and jobs that queue too long are dropped.
   ipa:
+    needs: testflight
+    if: ${{ !cancelled() }}
     runs-on: xcode-27
     permissions:
       contents: write
@@ -314,6 +322,7 @@ jobs:
   # Pictures of the app with sample events, so layouts can be checked without a phone.
   screenshots:
     needs: ipa
+    if: ${{ !cancelled() && inputs.screenshots }}
     runs-on: xcode-27
     timeout-minutes: 40
     permissions:
